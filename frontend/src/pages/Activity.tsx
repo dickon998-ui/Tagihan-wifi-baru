@@ -57,6 +57,8 @@ export default function Activity() {
                   <TableCell className="font-medium">
                     {event.action === "payment.deleted"
                       ? "Menghapus pembayaran"
+                      : event.action === "customer.bulk_deleted"
+                        ? "Menghapus semua pelanggan"
                       : event.action === "customer.deleted"
                         ? "Menghapus pelanggan"
                         : event.action === "customer.deactivated"
@@ -68,6 +70,10 @@ export default function Activity() {
                     {event.action === "payment.deleted" ? (
                       <p className="text-xs text-slate-500">
                         {periodLabel(event.period)} · {event.amount === null ? "-" : rupiah(event.amount)}
+                      </p>
+                    ) : event.action === "customer.bulk_deleted" ? (
+                      <p className="text-xs text-slate-500">
+                        {event.deleted_customer_count} pelanggan · {event.related_payment_count} pembayaran ikut dihapus
                       </p>
                     ) : event.action === "customer.deleted" ? (
                       <p className="text-xs text-slate-500">

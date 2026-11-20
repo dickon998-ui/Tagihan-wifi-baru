@@ -167,6 +167,11 @@ function UserManagement() {
   });
   const [form, setForm] = useState<UserInput>({ username: "", display_name: "", password: "" });
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
+  const [passwordForm, setPasswordForm] = useState({
+    current_password: "",
+    new_password: "",
+    new_password_confirmation: "",
+  });
 
   const create = useMutation({
     mutationFn: (body: UserInput) => apiPost<AdminUser>("/users", body),
@@ -186,6 +191,14 @@ function UserManagement() {
     },
     onError: (err) => toast.error(errorMessage(err)),
   });
+  const changePassword = useMutation({
+    mutationFn: (body: typeof passwordForm) => apiPost<{ ok: boolean }>("/auth/change-password", body),
+    onSuccess: () => {
+      setPasswordForm({ current_password: "", new_password: "", new_password_confirmation: "" });
+      toast.success("Password admin berhasil diubah. Sesi admin lain telah dikeluarkan.");
+    },
+    onError: (err) => toast.error(errorMessage(err)),
+  });
 
   if (me.data?.role !== "admin") return null;
 
@@ -196,6 +209,79 @@ function UserManagement() {
 
   return (
     <>
+      <section className="mt-6 grid gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm" data-testid="admin-password-section">
+        <div>
+          <h3 className="text-lg font-semibold">Ganti Password Admin</h3>
+          <p className="text-sm text-slate-500">Masukkan password saat ini untuk mengatur password baru. Sesi admin lain akan dikeluarkan setelah perubahan berhasil.</p>
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            changePassword.mutate(passwordForm);
+          }}
+          className="grid max-w-xl gap-3"
+          data-testid="admin-password-form"
+        >
+          <div className="grid gap-1.5">
+            <Label htmlFor="admin-current-password">Password saat ini</Label>
+            <Input
+              id="admin-current-password"
+              type="password"
+              autoComplete="current-password"
+              required
+              maxLength={128}
+              value={passwordForm.current_password}
+              onChange={(event) => setPasswordForm((formValue) => ({ ...formValue, current_password: event.target.value }))}
+              data-testid="admin-current-password-input"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="admin-new-password">Password baru (minimal 8 karakter)</Label>
+            <Input
+              id="admin-new-password"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={passwordForm.new_password}
+              onChange={(event) => setPasswordForm((formValue) => ({ ...formValue, new_password: event.target.value }))}
+              data-testid="admin-new-password-input"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="admin-new-password-confirmation">Ulangi password baru</Label>
+            <Input
+              id="admin-new-password-confirmation"
+              type="password"
+              autoComplete="new-password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={passwordForm.new_password_confirmation}
+              onChange={(event) => setPasswordForm((formValue) => ({ ...formValue, new_password_confirmation: event.target.value }))}
+              data-testid="admin-new-password-confirmation-input"
+            />
+            {passwordForm.new_password_confirmation && passwordForm.new_password !== passwordForm.new_password_confirmation && (
+              <p className="text-xs text-red-600" data-testid="admin-password-mismatch">Konfirmasi password tidak cocok.</p>
+            )}
+          </div>
+          <div className="flex justify-end">
+            <Button
+              type="submit"
+              disabled={
+                changePassword.isPending ||
+                passwordForm.new_password.length < 8 ||
+                passwordForm.new_password !== passwordForm.new_password_confirmation
+              }
+              data-testid="admin-change-password-submit"
+            >
+              {changePassword.isPending ? "Menyimpan..." : "Simpan Password Baru"}
+            </Button>
+          </div>
+        </form>
+      </section>
+
       <section className="mt-6 grid gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm" data-testid="user-management">
         <div>
           <h3 className="text-lg font-semibold">Akun Petugas</h3>

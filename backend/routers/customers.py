@@ -5,10 +5,12 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from lib.auth import get_current_user
+from lib.auth import get_current_admin, get_current_user
 from lib.dates import aware_utc, current_period
 from lib.db import db
 from models.wifi import (
+    BulkCustomerDeleteRequest,
+    BulkCustomerDeleteResult,
     Customer,
     CustomerCreate,
     CustomerDetail,
@@ -187,6 +189,40 @@ async def update_customer(
     paid = await db.payments.find_one({"customer_id": customer_id, "period": current_period()})
     customer.status_bulan_ini = "lunas" if paid else "nunggak"
     return customer
+
+
+@router.post("/bulk-delete", response_model=BulkCustomerDeleteResult)
+async def delete_all_customers(
+    body: BulkCustomerDeleteRequest,
+    user: dict = Depends(get_current_admin),
+):
+    marked_files = await db.files.update_many(
+        {"is_deleted": {"$ne": True}},
+        {"$set": {"is_deleted": True}},
+    )
+    deleted_payments = await db.payments.delete_many({})
+    deleted_customers = await db.customers.delete_many({})
+
+    if deleted_customers.deleted_count or deleted_payments.deleted_count or marked_files.modified_count:
+        await db.audit_logs.insert_one(
+            {
+                "id": str(uuid.uuid4()),
+                "entity_id": "all",
+                "action": "customer.bulk_deleted",
+                "actor_username": user["username"],
+                "actor_name": user.get("display_name") or user["username"],
+                "customer_name": "Semua pelanggan",
+                "deleted_customer_count": deleted_customers.deleted_count,
+                "related_payment_count": deleted_payments.deleted_count,
+                "created_at": datetime.now(timezone.utc),
+            }
+        )
+
+    return BulkCustomerDeleteResult(
+        deleted_customers=deleted_customers.deleted_count,
+        deleted_payments=deleted_payments.deleted_count,
+        files_marked_deleted=marked_files.modified_count,
+    )
 
 
 @router.delete("/{customer_id}", status_code=204)

@@ -73,6 +73,7 @@ export interface AuditEvent {
   action:
     | "payment.deleted"
     | "customer.deleted"
+    | "customer.bulk_deleted"
     | "customer.deactivated"
     | "customer.reactivated";
   actor_username: string;
@@ -83,7 +84,14 @@ export interface AuditEvent {
   amount: number | null;
   related_payment_count: number;
   related_payment_periods: string[];
+  deleted_customer_count: number;
   created_at: string;
+}
+
+export interface BulkCustomerDeleteResult {
+  deleted_customers: number;
+  deleted_payments: number;
+  files_marked_deleted: number;
 }
 
 export interface PaymentInput {

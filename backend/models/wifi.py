@@ -97,6 +97,7 @@ class AuditEvent(BaseModel):
     action: Literal[
         "payment.deleted",
         "customer.deleted",
+        "customer.bulk_deleted",
         "customer.deactivated",
         "customer.reactivated",
     ]
@@ -108,6 +109,7 @@ class AuditEvent(BaseModel):
     amount: int | None = None
     related_payment_count: int = 0
     related_payment_periods: list[str] = Field(default_factory=list)
+    deleted_customer_count: int = 0
     created_at: datetime = Field(default_factory=_now)
 
 
@@ -165,6 +167,16 @@ class CustomerUpdate(BaseModel):
 class CustomerStatusUpdate(BaseModel):
     is_active: bool
     reason: str = Field(default="", max_length=200)
+
+
+class BulkCustomerDeleteRequest(BaseModel):
+    confirmation: Literal["HAPUS SEMUA"]
+
+
+class BulkCustomerDeleteResult(BaseModel):
+    deleted_customers: int
+    deleted_payments: int
+    files_marked_deleted: int
 
 
 class CustomerDetail(Customer):
