@@ -29,8 +29,8 @@ Tunggu sampai `ping tagihan.namausaha.com` menunjukkan IP server Anda.
 Unduh kode dari Emergent (tombol *Download code* atau *Save to GitHub*), lalu di server:
 
 ```bash
-# via Git (ganti URL dengan repository Anda)
-git clone git@github.com:AKUN-ANDA/REPO-ANDA.git tagihan-wifi
+# via GitHub
+git clone https://github.com/dickon998-ui/Tagihan-wifi-baru.git tagihan-wifi
 # atau via scp dari komputer Anda
 scp -r folder-kode user@IP-server:~/tagihan-wifi
 ```
