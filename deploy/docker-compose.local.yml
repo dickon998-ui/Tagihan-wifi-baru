@@ -1,0 +1,10 @@
+services:
+  backend:
+    environment:
+      COOKIE_SECURE: "false"
+
+  web:
+    environment:
+      LOCAL_ALLOWED_CIDR: ${LOCAL_ALLOWED_CIDR:?isi LOCAL_ALLOWED_CIDR di file .env}
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro

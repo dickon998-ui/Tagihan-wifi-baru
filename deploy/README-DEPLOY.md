@@ -79,6 +79,35 @@ riwayat pembayarannya. Pelanggan nonaktif tidak masuk daftar tagihan aktif dan
 tidak dapat menerima pembayaran baru; riwayat status mencatat petugas serta
 waktu perubahan. Pelanggan dapat diaktifkan kembali dari daftar nonaktif.
 
+## Akses sementara lewat IP lokal (HTTP)
+
+Gunakan hanya pada jaringan tepercaya. Mode ini tidak memakai SSL, sehingga
+password dan data yang dikirim tidak terenkripsi. Pastikan akses port 80
+dibatasi ke jaringan lokal oleh firewall/router. `Caddyfile.local` juga
+membatasi request ke nilai `LOCAL_ALLOWED_CIDR`; perangkat browser harus
+berasal dari subnet yang diizinkan. Contoh subnet LAN: `192.168.1.0/24`.
+
+Di `deploy/.env`, isi alamat IP server untuk HTTP, batasi HTTPS ke komputer
+server, dan isi subnet perangkat LAN:
+
+```dotenv
+WEB_HTTP_BIND_IP=<IP-LAN-SERVER>
+WEB_HTTPS_BIND_IP=127.0.0.1
+LOCAL_ALLOWED_CIDR=<SUBNET-LAN>
+```
+
+Pastikan `DOMAIN` dan `ACME_EMAIL` tetap terisi karena Compose memerlukannya,
+meskipun mode lokal tidak menggunakannya. Jalankan dari folder `deploy`:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml ps
+```
+
+Buka `http://<IP-LAN-SERVER>` (bukan `https://`). Untuk kembali ke mode domain
+HTTPS, set kedua nilai `WEB_*_BIND_IP` ke `0.0.0.0`, lalu jalankan
+`docker compose up -d --build` tanpa file override lokal.
+
 > Data contoh (12 pelanggan demo) **tidak** dimasukkan di server. Bila ingin mencoba dengan data demo:
 > `docker compose exec backend python seed.py` (hapus nanti lewat aplikasi).
 

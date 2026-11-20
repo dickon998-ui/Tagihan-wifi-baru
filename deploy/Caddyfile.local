@@ -1,0 +1,30 @@
+:80 {
+	@outside_local not remote_ip {$LOCAL_ALLOWED_CIDR}
+	respond @outside_local "Akses hanya diizinkan dari jaringan lokal" 403
+
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:8001
+	}
+
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}
