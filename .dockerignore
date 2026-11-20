@@ -1,0 +1,12 @@
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.env
+frontend/dist
+backend/tests
+tests
+test_reports
+memory
+.emergent
+.git
+deploy/backups

@@ -1,0 +1,17 @@
+# Frontend: build React (Vite) lalu sajikan lewat Caddy (HTTPS otomatis + proxy /api)
+FROM node:24-alpine AS build
+WORKDIR /src
+
+COPY frontend/package.json frontend/yarn.lock ./
+RUN yarn install --frozen-lockfile --network-timeout 600000
+
+COPY frontend/ ./
+# Matikan alat bantu khusus preview Emergent saat build produksi
+ENV DISABLE_VISUAL_EDITS=true \
+    DISABLE_EMERGENT_OVERLAY=true \
+    DISABLE_HOT_RELOAD=true
+RUN yarn vite build
+
+FROM caddy:2-alpine
+COPY deploy/Caddyfile /etc/caddy/Caddyfile
+COPY --from=build /src/dist /srv

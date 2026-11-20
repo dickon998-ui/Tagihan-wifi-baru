@@ -1,0 +1,13 @@
+# Dependensi backend untuk server produksi (tanpa alat dev/test)
+fastapi==0.141.1
+uvicorn==0.52.1
+motor==3.7.1
+pymongo==4.18.2
+pydantic==2.14.2
+python-dotenv==1.2.4
+passlib==1.7.4
+python-multipart==0.0.33
+reportlab==4.4.4
+pillow==13.0.0
+tzdata>=2024.2
+requests==2.34.2

@@ -1,0 +1,225 @@
+{
+  "project_name": "Aplikasi Tagihan WiFi (Sistem Manajemen ISP & Penagihan RT/RW Net)",
+  "app_type": "dashboard",
+  "theme": "light",
+  "locale_conventions": {
+    "locale": "id-ID",
+    "currency": "IDR",
+    "currency_format": "Rp 150.000",
+    "date_format": "dd MMMM yyyy (e.g., 10 Maret 2025)",
+    "period_format": "MMMM yyyy (e.g., Maret 2025)",
+    "phone_prefix": "+62 / 08xx",
+    "language": "id"
+  },
+  "entry_surfaces": {
+    "/": "dashboard overview with quick stat cards (Omzet, Pelanggan, Nunggak, Lunas), filterable customer billing table, and quick payment actions",
+    "/login": "clean focused admin authentication with single-column credential card and wifi network status indicator",
+    "/pelanggan": "customer database view with search, package filters, arrears status pills, and Tandai Lunas quick action",
+    "/pelanggan/:id": "customer 360 detail panel with billing timeline, internet package switcher, and payment ledger",
+    "/paket": "internet package CRUD grid with speed tier cards, customer counts, and bandwidth pricing controls",
+    "/laporan": "monthly revenue breakdown, collection rate chart, and exportable financial summary",
+    "/tagihan/cetak/:id": "high-contrast printable thermal/A4 invoice template with QRIS payment slot and Indonesian ISP bill details",
+    "/kuitansi/cetak/:id": "official stamped Indonesian payment receipt (kuitansi resmi) with payment timestamp and collector sign area"
+  },
+  "typography": {
+    "font_family_heading": "Outfit Variable, sans-serif",
+    "font_family_body": "Plus Jakarta Sans Variable, sans-serif",
+    "font_family_mono": "IBM Plex Mono, monospace",
+    "css_import": "@import \"@fontsource-variable/outfit\";\n@import \"@fontsource-variable/plus-jakarta-sans\";\n@import \"@fontsource/ibm-plex-mono\";",
+    "scale_px": {
+      "display": 48,
+      "h1": 36,
+      "h2": 28,
+      "h3": 20,
+      "h4": 18,
+      "body": 15,
+      "caption": 13
+    },
+    "letter_spacing": {
+      "display": "-0.03em",
+      "h1": "-0.025em",
+      "h2": "-0.02em",
+      "body": "-0.01em",
+      "mono": "0em",
+      "overline": "0.15em"
+    }
+  },
+  "colors": {
+    "surfaces": [
+      {
+        "name": "page",
+        "kind": "solid",
+        "bg": "#F8FAFC",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "link": "#2563EB",
+          "error": "#DC2626",
+          "success": "#16A34A",
+          "warning": "#D97706"
+        }
+      },
+      {
+        "name": "sidebar",
+        "kind": "solid",
+        "bg": "#0F172A",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8",
+        "roles": {
+          "active_item": "#38BDF8",
+          "border": "#1E293B"
+        }
+      },
+      {
+        "name": "card",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0",
+          "stat_emerald": "#059669",
+          "stat_rose": "#E11D48",
+          "stat_blue": "#2563EB",
+          "stat_amber": "#D97706"
+        }
+      },
+      {
+        "name": "modal_dialog",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0F172A",
+        "on_bg_muted": "#64748B",
+        "roles": {
+          "border": "#E2E8F0"
+        }
+      },
+      {
+        "name": "badge_lunas",
+        "kind": "solid",
+        "bg": "#DCFCE7",
+        "on_bg": "#15803D",
+        "on_bg_muted": "#166534"
+      },
+      {
+        "name": "badge_nunggak",
+        "kind": "solid",
+        "bg": "#FEE2E2",
+        "on_bg": "#B91C1C",
+        "on_bg_muted": "#991B1B"
+      },
+      {
+        "name": "badge_package",
+        "kind": "solid",
+        "bg": "#E0F2FE",
+        "on_bg": "#0369A1",
+        "on_bg_muted": "#075985"
+      },
+      {
+        "name": "print_invoice",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#111827",
+        "on_bg_muted": "#4B5563",
+        "roles": {
+          "border": "#D1D5DB",
+          "highlight": "#0284C7"
+        }
+      }
+    ],
+    "accent": "#0284C7",
+    "on_accent": "#FFFFFF",
+    "secondary_accent": "#10B981",
+    "on_secondary_accent": "#FFFFFF"
+  },
+  "layout_and_grids": {
+    "dashboard_mode": "Bento High Density Mode B",
+    "stat_cards_grid": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6",
+    "main_content_grid": "grid grid-cols-1 lg:grid-cols-12 gap-6",
+    "sidebar_width": "w-64 shrink-0 hidden md:block",
+    "mobile_nav": "top floating crystal header with sheet menu",
+    "table_container": "bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden",
+    "spacing_philosophy": "p-4 sm:p-6 lg:p-8 generous whitespace with tight tabular data alignment"
+  },
+  "key_components": [
+    {
+      "name": "DashboardStatCard",
+      "path": "frontend/src/components/dashboard/StatCard.tsx",
+      "description": "Displays Totals: Total Pelanggan (users count), Omzet Bulan Berjalan (IDR revenue with growth indicator), Pelanggan Nunggak (unpaid/arrears count + total outstanding nominal in Rp), Pelanggan Lunas (paid count + percentage progress bar)."
+    },
+    {
+      "name": "CustomerTable",
+      "path": "frontend/src/components/customers/CustomerTable.tsx",
+      "description": "Interactive data table showing Nama Pelanggan, No HP (with direct WhatsApp billing reminder button), Alamat lengkap, Paket Internet (Mbps badge), Jumlah Tagihan (editable/overridable), Status Bulan Ini (Lunas / Nunggak badge), and Action Dropdown (Tandai Lunas, Riwayat, Cetak Tagihan, Edit, Hapus)."
+    },
+    {
+      "name": "TandaiLunasDialog",
+      "path": "frontend/src/components/billing/TandaiLunasDialog.tsx",
+      "description": "Quick payment modal allowing collector to select billing period (Bulan & Tahun), payment date (default hari ini), payment method (Tunai, Transfer Bank BCA/BRI/Mandiri, QRIS), and auto-triggers Bukti Bayar / Kuitansi creation."
+    },
+    {
+      "name": "CustomerFormDialog",
+      "path": "frontend/src/components/customers/CustomerFormDialog.tsx",
+      "description": "Add / Edit Customer modal with Nama, Alamat, No Kontak (WhatsApp format), Pilih Paket Internet, Custom Harga Tagihan toggle, and Jatuh Tempo (tanggal 1-28)."
+    },
+    {
+      "name": "PackageCrudGrid",
+      "path": "frontend/src/components/packages/PackageGrid.tsx",
+      "description": "Cards for Internet packages: Kecepatan (Mbps), Harga Bulanan (Rp), Deskripsi fitur, Jumlah Pelanggan Aktif, and Add/Edit package modal."
+    },
+    {
+      "name": "PrintableInvoice",
+      "path": "frontend/src/pages/PrintInvoice.tsx",
+      "description": "High quality printable A4 / 80mm thermal receipt invoice for WiFi monthly billing with Indonesian ISP format, due date, payment instructions, bank accounts, and QRIS barcode placeholder."
+    },
+    {
+      "name": "PrintableReceipt",
+      "path": "frontend/src/pages/PrintReceipt.tsx",
+      "description": "Official Bukti Bayar / Kuitansi with stamp badge (LUNAS), nominal terbilang (Rupiah spelling in Indonesian), signature box, and printable CSS."
+    }
+  ],
+  "motion": {
+    "library": "motion",
+    "rules": {
+      "page_transitions": "initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}",
+      "stat_card_hover": "transition-transform hover:-translate-y-0.5 duration-150 ease-out",
+      "table_row_hover": "hover:bg-slate-50/80 transition-colors duration-100",
+      "modal_dialog": "zoom-in-95 ease-out duration-150"
+    }
+  },
+  "accessibility": {
+    "contrast_standard": "WCAG AA (minimum 4.5:1 on normal text, 3:1 on large text/icons)",
+    "currency_formatting": "Indonesian Rupiah with standard Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 })",
+    "phone_action": "Clickable WhatsApp button (https://wa.me/62...) with aria-label for direct billing reminders",
+    "focus_states": "focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 outline-none",
+    "reduced_motion": "Respect prefers-reduced-motion media query"
+  },
+  "data_testid_conventions": {
+    "stat_cards": "stat-total-pelanggan, stat-omzet, stat-nunggak, stat-lunas",
+    "search_input": "customer-search-input",
+    "filter_dropdown": "package-filter-select, status-filter-select",
+    "customer_add_btn": "btn-add-customer",
+    "tandai_lunas_btn": "btn-tandai-lunas-{customerId}",
+    "customer_row": "customer-row-{customerId}",
+    "customer_edit_btn": "btn-edit-customer-{customerId}",
+    "customer_delete_btn": "btn-delete-customer-{customerId}",
+    "customer_history_btn": "btn-history-customer-{customerId}",
+    "whatsapp_reminder_btn": "btn-wa-reminder-{customerId}",
+    "invoice_print_btn": "btn-print-invoice-{customerId}",
+    "receipt_print_btn": "btn-print-receipt-{paymentId}",
+    "save_customer_submit": "btn-submit-customer-form",
+    "save_package_submit": "btn-submit-package-form",
+    "confirm_lunas_submit": "btn-confirm-lunas-submit"
+  },
+  "instructions_to_main_agent": [
+    "Template is farm-ts (FastAPI backend + Vite React 19 frontend). Ensure all frontend fetches use apiGet/apiPost/apiPut/apiDelete with typed models.",
+    "App UI MUST be in clean, professional Bahasa Indonesia (Pelanggan, Tagihan, Paket Internet, Lunas, Nunggak, Omzet, Riwayat Pembayaran, Cetak Kuitansi, etc.).",
+    "Locale formatting: all numbers and currencies formatted as Indonesian Rupiah (e.g. Rp 150.000) and dates in Indonesian format (e.g. 10 Maret 2025).",
+    "Provide seed data with 12+ realistic Indonesian customer names (e.g., Budi Santoso, Siti Rahma, Agus Pratama, Dewi Lestari), Indonesian addresses (e.g., Jl. Melati No. 14 RT 02/05), WhatsApp numbers, distinct internet packages (10 Mbps Rp100.000, 20 Mbps Rp150.000, 50 Mbps Rp250.000), and historical payment periods (Januari, Februari, Maret 2025).",
+    "Ensure print routes (`/tagihan/cetak/:id` and `/kuitansi/cetak/:id`) have a `@media print` CSS rule that hides sidebars/navbars and fits standard printing paper or thermal printer nicely.",
+    "Add WhatsApp reminder button ('Kirim Pengingat WA') that creates pre-filled billing messages via wa.me URL encoded format with customer name, bill amount, and period.",
+    "Admin authentication: provide single admin login (with credentials pre-filled or easily demoed: admin / admin123) stored via session cookies as specified in TEMPLATE.md.",
+    "Include export to Excel/CSV or print summary for monthly report of paid vs arrears customers.",
+    "Apply all data-testid attributes specified in data_testid_conventions for smooth automated testing."
+  ]
+}
