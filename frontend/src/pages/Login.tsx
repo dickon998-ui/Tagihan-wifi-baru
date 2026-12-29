@@ -67,8 +67,8 @@ export default function Login() {
             <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-sky-100 text-sky-700">
               <Lock className="size-5" />
             </div>
-            <h1 className="text-2xl font-semibold">Masuk Admin</h1>
-            <p className="text-sm text-slate-500">Silakan login untuk mengelola tagihan.</p>
+            <h1 className="text-2xl font-semibold">Masuk</h1>
+            <p className="text-sm text-slate-500">Gunakan akun admin atau petugas untuk melanjutkan.</p>
           </div>
           <div className="grid gap-4">
             <div className="grid gap-1.5">

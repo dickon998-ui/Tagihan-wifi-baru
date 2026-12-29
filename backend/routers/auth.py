@@ -33,7 +33,7 @@ class ChangePasswordRequest(BaseModel):
 
 @router.post("/login", response_model=AdminUser)
 async def login(body: LoginRequest, response: Response):
-    user = await db.users.find_one({"username": body.username})
+    user = await db.users.find_one({"username": body.username.strip()})
     if not user or not verify_password(body.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Username atau password salah")
     token = await create_session(user["id"])

@@ -4,12 +4,13 @@ import { motion } from "motion/react";
 import { FileText, History, LayoutDashboard, LogOut, Menu, Settings as SettingsIcon, Users, Package as PackageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { Toaster } from "@/components/ui/sonner";
+import { toast, Toaster } from "@/components/ui/sonner";
 import CompanyLogo from "@/components/CompanyLogo";
 import { endSession, meQuery } from "@/lib/session";
 import { useQuery } from "@tanstack/react-query";
 import { useBusiness } from "@/lib/business";
 import { cn } from "@/lib/utils";
+import { errorMessage } from "@/lib/format";
 
 const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, testid: "nav-dashboard" },
@@ -70,8 +71,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const logout = async () => {
-    await endSession();
-    navigate("/login", { replace: true });
+    try {
+      await endSession();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      toast.error(errorMessage(error, "Tidak dapat keluar. Periksa koneksi lalu coba lagi."));
+    }
   };
 
   const footer = (
