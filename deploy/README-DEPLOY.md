@@ -135,6 +135,34 @@ bash update.sh     # backup dulu, lalu build ulang & restart
 
 Update keamanan Ubuntu sudah otomatis. Sesekali jalankan `sudo apt update && sudo apt upgrade -y` lalu `sudo reboot`.
 
+## 8. Deploy otomatis dari GitHub
+
+Workflow `.github/workflows/deploy.yml` menjalankan deploy setiap ada push ke
+`main`. Workflow juga dapat dijalankan manual dari tab **Actions** untuk
+deploy pertama setelah konfigurasi selesai. Siapkan VPS terlebih dahulu:
+
+- Repository sudah di-clone di VPS dan `deploy/.env` sudah diisi.
+- Buat akun SSH deploy khusus dengan akses ke folder aplikasi dan Docker.
+  Akun di grup `docker` pada praktiknya memiliki hak setara root.
+- Buat SSH key khusus untuk workflow. Tambahkan public key ke
+  `~/.ssh/authorized_keys` akun deploy; simpan private key sebagai GitHub
+  Actions secret, jangan commit atau kirim lewat chat.
+- VPS harus dapat membaca repository GitHub. Jika repository private,
+  atur deploy key read-only pada VPS.
+
+Di GitHub buka **Settings → Secrets and variables → Actions**. Tambahkan
+repository variables `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_PATH`, dan
+`DEPLOY_KNOWN_HOSTS`, serta repository secret `DEPLOY_SSH_KEY`. Isi
+`DEPLOY_PATH` dengan path absolut, misalnya `/home/deploy/tagihan-wifi`.
+`DEPLOY_KNOWN_HOSTS` harus memuat public host key VPS yang fingerprint-nya
+sudah diverifikasi, dan host di baris tersebut harus cocok dengan
+`DEPLOY_HOST`.
+
+Setelah itu jalankan **Actions → Deploy production → Run workflow** untuk
+deploy pertama. Deploy berikutnya berjalan otomatis saat perubahan masuk ke
+`main`. Job akan menarik commit terbaru dan menjalankan `deploy/update.sh`,
+yang membuat backup sebelum rebuild jika MongoDB sedang berjalan.
+
 ## Perintah berguna
 
 | Keperluan | Perintah |
